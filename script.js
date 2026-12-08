@@ -501,11 +501,20 @@ window.addEventListener("beforeunload", () => {
     currentAudio = null;
   }
 
+  
+
   if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
   }
 });
 
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.log("Offline setup:", error));
+  });
+}
 
 
   
