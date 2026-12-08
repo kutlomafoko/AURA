@@ -1,1 +1,94 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080511">
+  <title>AURA | AI Companion</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <h1>AURA<span>.</span></h1>
+        <p>YOUR PERSONAL AI COMPANION</p>
+      </div>
+      <div class="online"><i></i> ONLINE</div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">✦ YOUR DIGITAL COMPANION ✦</div>
+
+      <div class="avatar-wrap">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="avatar-glow"></div>
+
+        <div class="avatar">
+          <div class="hair"></div>
+          <div class="face">
+            <div class="eyes"><i></i><i></i></div>
+            <div class="nose"></div>
+            <div class="mouth"></div>
+          </div>
+          <div class="neck"></div>
+          <div class="shoulders"></div>
+        </div>
+      </div>
+
+      <h2>Hello, I'm AURA.</h2>
+      <p class="subtitle">I'm ready to talk whenever you are.</p>
+      <div class="response-box" id="responseText">
+        <span class="response-dot"></span>
+        <span id="responseMessage">Your companion is ready.</span>
+      </div>
+    </section>
+
+    <section class="conversation">
+      <label for="messageInput">SEND A MESSAGE</label>
+      <div class="message-row">
+        <input id="messageInput" type="text"
+          placeholder="Type something to AURA...">
+        <button id="sendBtn" class="send-btn" aria-label="Send">➤</button>
+      </div>
+    </section>
+
+    <section class="controls">
+      <button id="callBtn" class="control-button call-button">
+        <span>📞</span>
+        <strong>CALL AURA</strong>
+        <small>Tap to start or end</small>
+      </button>
+
+      <button id="walkieBtn" class="control-button walkie-button">
+        <span>🎙</span>
+        <strong>WALKIE-TALKIE</strong>
+        <small>Press and hold to speak</small>
+      </button>
+    </section>
+
+    <p id="statusText" class="status-text">
+      Choose how you want to communicate.
+    </p>
+
+    <section class="voice-panel">
+      <label for="voiceSelect">AURA'S VOICE</label>
+      <select id="voiceSelect">
+        <option value="">Loading available voices...</option>
+      </select>
+        <button id="testVoiceBtn" class="test-voice">TEST VOICE</button>
+    </section>
+
+    <footer>
+      <span>✦ AURA AI</span>
+      <span>MADE FOR YOUR WORLD</span>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
+
