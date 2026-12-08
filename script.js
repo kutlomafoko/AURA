@@ -114,17 +114,21 @@ function speak(message) {
   window.speechSynthesis.speak(utterance);
 }
 
-
 voiceBtn.addEventListener("click", () => {
   voiceEnabled = !voiceEnabled;
   voiceBtn.textContent = voiceEnabled ? "VOICE ON" : "VOICE OFF";
 
   if (voiceEnabled) {
-    speak("Hello! I am AURA. Welcome to my entertainment centre.");
+    const greeting = document.getElementById("greetingText").textContent;
+    speak(greeting);
   } else if ("speechSynthesis" in window) {
     window.speechSynthesis.cancel();
+    document.getElementById("auraCharacter")
+      ?.classList.remove("talking");
   }
 });
+
+
 
 function openPanel(title, content) {
   panelTitle.textContent = title;
