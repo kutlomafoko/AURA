@@ -1,101 +1,135 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080511">
-  <title>AURA | AI Companion</title>
+  <meta name="theme-color" content="#090514">
+  <meta name="description" content="AURA - Your personal holographic entertainment companion.">
+  <title>AURA | Entertainment Centre</title>
   <link rel="stylesheet" href="style.css">
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
 
-  <main class="app">
-    <header class="topbar">
-      <div>
-        <h1>AURA<span>.</span></h1>
-        <p>YOUR PERSONAL AI COMPANION</p>
-      </div>
-      <div class="online"><i></i> ONLINE</div>
-    </header>
+  <div class="background-glow"></div>
+  <div class="stars" id="stars"></div>
+
+  <header class="topbar">
+    <a href="#" class="brand">AURA<span>.</span></a>
+    <div class="system-status">
+      <span class="online-dot"></span>
+      SYSTEM ONLINE
+    </div>
+    <button class="sound-toggle" id="voiceBtn">VOICE OFF</button>
+  </header>
+
+  <main class="main-screen">
 
     <section class="hero">
-      <div class="eyebrow">✦ YOUR DIGITAL COMPANION ✦</div>
-
-      <div class="avatar-wrap">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="avatar-glow"></div>
-
-        <div class="avatar">
-          <div class="hair"></div>
-          <div class="face">
-            <div class="eyes"><i></i><i></i></div>
-            <div class="nose"></div>
-            <div class="mouth"></div>
-          </div>
-          <div class="neck"></div>
-          <div class="shoulders"></div>
+      <div class="hero-text">
+        <p class="eyebrow">PERSONAL HOLOGRAPHIC SYSTEM</p>
+        <h1>Welcome to<br><span>my universe.</span></h1>
+        <p class="intro">
+          Your entertainment space is ready.
+          Choose an experience and let's explore.
+        </p>
+        <div class="hero-status">
+          <span class="online-dot"></span>
+          AURA IS READY
         </div>
       </div>
 
-      <h2>Hello, I'm AURA.</h2>
-      <p class="subtitle">I'm ready to talk whenever you are.</p>
-      <div class="response-box" id="responseText">
-        <span class="response-dot"></span>
-        <span id="responseMessage">Your companion is ready.</span>
+      <div class="aura-stage">
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="aura-light"></div>
+
+        <div class="aura-image-wrap">
+          <img src="aura.png" alt="AURA purple holographic android"
+               class="aura-image" id="auraImage">
+        </div>
+
+        <div class="hologram-line"></div>
+        <div class="floating-label label-one">AURA / 01</div>
+        <div class="floating-label label-two">HOLOGRAM ACTIVE</div>
       </div>
     </section>
 
-    <section class="conversation">
-      <label for="messageInput">SEND A MESSAGE</label>
-      <div class="message-row">
-        <input id="messageInput" type="text"
-          placeholder="Type something to AURA...">
-        <button id="sendBtn" class="send-btn" aria-label="Send">➤</button>
+    <section class="entertainment">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">EXPLORE YOUR WORLD</p>
+          <h2>Entertainment Centre</h2>
+        </div>
+        <p class="section-note">SELECT AN EXPERIENCE</p>
+      </div>
+
+      <div class="feature-grid">
+        <button class="feature-card" data-panel="music">
+          <span class="feature-icon">♫</span>
+          <span class="feature-title">Music Studio</span>
+          <span class="feature-description">Play your music and enjoy visual effects</span>
+          <span class="feature-arrow">↗</span>
+        </button>
+
+        <button class="feature-card" data-panel="games">
+          <span class="feature-icon">✧</span>
+          <span class="feature-title">Game Centre</span>
+          <span class="feature-description">Trivia, riddles and memory challenges</span>
+          <span class="feature-arrow">↗</span>
+        </button>
+
+        <button class="feature-card" data-panel="facts">
+          <span class="feature-icon">◈</span>
+          <span class="feature-title">Fun Facts</span>
+          <span class="feature-description">Discover something interesting</span>
+          <span class="feature-arrow">↗</span>
+        </button>
+
+        <button class="feature-card" data-panel="visuals">
+          <span class="feature-icon">◎</span>
+          <span class="feature-title">Visual Universe</span>
+          <span class="feature-description">Explore beautiful ambient effects</span>
+          <span class="feature-arrow">↗</span>
+        </button>
+
+        <button class="feature-card" data-panel="challenges">
+          <span class="feature-icon">⚡</span>
+          <span class="feature-title">Random Challenges</span>
+          <span class="feature-description">Try a new activity</span>
+          <span class="feature-arrow">↗</span>
+        </button>
+
+        <button class="feature-card" data-panel="memory">
+          <span class="feature-icon">◇</span>
+          <span class="feature-title">Memory Game</span>
+          <span class="feature-description">Test your memory</span>
+          <span class="feature-arrow">↗</span>
+        </button>
       </div>
     </section>
 
-    <section class="controls">
-      <button id="callBtn" class="control-button call-button">
-        <span>📞</span>
-        <strong>CALL AURA</strong>
-        <small>Tap to start or end</small>
-      </button>
+    <section class="experience-panel" id="experiencePanel" hidden>
+      <div class="panel-heading">
+        <div>
+          <p class="eyebrow">AURA EXPERIENCE</p>
+          <h2 id="panelTitle">Music Studio</h2>
+        </div>
+        <button class="close-panel" id="closePanel">✕</button>
+      </div>
 
-      <button id="walkieBtn" class="control-button walkie-button">
-        <span>🎙</span>
-        <strong>WALKIE-TALKIE</strong>
-        <small>Press and hold to speak</small>
-      </button>
+      <div id="panelContent"></div>
     </section>
 
-    <p id="statusText" class="status-text">
-      Choose how you want to communicate.
-    </p>
-
-    <section class="voice-panel">
-      <label for="voiceSelect">AURA'S VOICE</label>
-      <select id="voiceSelect">
-        <option value="">Loading available voices...</option>
-      </select>
-        <button id="testVoiceBtn" class="test-voice">TEST VOICE</button>
-    </section>
-
-    <footer>
-      <span>✦ AURA AI</span>
-      <span>MADE FOR YOUR WORLD</span>
-    </footer>
   </main>
 
-  <script src="script.js"></script>
+  <footer>
+    <span>AURA © 2026</span>
+    <span>YOUR PERSONAL DIGITAL UNIVERSE</span>
+  </footer>
 
-  <script>
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js");
-}
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
-
