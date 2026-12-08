@@ -595,6 +595,94 @@ body.pink-theme {
   }
 }
 
+/* AURA NOVA WELCOME MESSAGE */
+
+.aura-greeting {
+  position: absolute;
+  top: 8%;
+  left: 50%;
+  transform: translateX(-50%) translateY(15px);
+  width: min(300px, 85%);
+  padding: 17px 20px;
+  text-align: center;
+
+  background: rgba(32, 12, 58, .88);
+  border: 1px solid rgba(190, 130, 255, .65);
+  border-radius: 18px;
+
+  box-shadow:
+    0 0 20px rgba(168, 85, 247, .35),
+    inset 0 0 20px rgba(168, 85, 247, .12);
+
+  backdrop-filter: blur(18px);
+  z-index: 4;
+
+  opacity: 0;
+  animation: greetingAppear 1s ease forwards;
+  animation-delay: .8s;
+}
+
+.greeting-name {
+  display: block;
+  color: #56c8ff;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 3px;
+  margin-bottom: 9px;
+}
+
+.aura-greeting p {
+  color: #f1e4ff;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@keyframes greetingAppear {
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* SIMPLE MOUTH ANIMATION */
+
+.aura-mouth {
+  position: absolute;
+  width: 13px;
+  height: 3px;
+  left: 50%;
+  top: 43%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: #d9aaff;
+  box-shadow: 0 0 10px #b65cff;
+  opacity: 0;
+}
+
+.aura-image-wrap.talking .aura-mouth {
+  opacity: 1;
+  animation: mouthTalk .18s infinite alternate;
+}
+
+@keyframes mouthTalk {
+  from {
+    height: 3px;
+    width: 11px;
+  }
+
+  to {
+    height: 10px;
+    width: 15px;
+  }
+}
+
+@media (max-width: 760px) {
+  .aura-greeting {
+    top: 2%;
+    width: 260px;
+  }
+}
+
 @media (max-width: 370px) {
   .feature-grid,
   .game-options {
