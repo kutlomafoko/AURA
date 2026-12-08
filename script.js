@@ -1,306 +1,504 @@
 
-const responseMessage = document.getElementById("responseMessage");
-const statusText = document.getElementById("statusText");
-const callBtn = document.getElementById("callBtn");
-const walkieBtn = document.getElementById("walkieBtn");
-const messageInput = document.getElementById("messageInput");
-const sendBtn = document.getElementById("sendBtn");
-const voiceSelect = document.getElementById("voiceSelect");
-const testVoiceBtn = document.getElementById("testVoiceBtn");
+const panel = document.getElementById("experiencePanel");
+const panelTitle = document.getElementById("panelTitle");
+const panelContent = document.getElementById("panelContent");
+const closePanel = document.getElementById("closePanel");
+const voiceBtn = document.getElementById("voiceBtn");
 
-let voices = [];
-let selectedVoice = null;
-let callActive = false;
-let walkieActive = false;
+let voiceEnabled = false;
+let currentAudio = null;
+let quizScore = 0;
+let quizIndex = 0;
+let memoryCards = [];
+let flippedCards = [];
+let matchedCards = [];
+let memoryLocked = false;
 
-const SpeechRecognition =
-  window.SpeechRecognition || window.webkitSpeechRecognition;
-
-let recognition = null;
-
-function setStatus(message) {
-  statusText.textContent = message;
-}
-
-function setResponse(message) {
-  responseMessage.textContent = message;
-}
-
-function loadVoices() {
-  voices = window.speechSynthesis
-    ? window.speechSynthesis.getVoices()
-    : [];
-
-  voiceSelect.innerHTML = "";
-
-  if (!voices.length) {
-    voiceSelect.innerHTML =
-      '<option value="">No voices available</option>';
-    return;
+const quizQuestions = [
+  {
+    q: "Which planet is known as the Red Planet?",
+    options: ["Venus", "Mars", "Jupiter", "Mercury"],
+    answer: "Mars"
+  },
+  {
+    q: "What is the largest ocean on Earth?",
+    options: ["Atlantic", "Indian", "Pacific", "Arctic"],
+    answer: "Pacific"
+  },
+  {
+    q: "Which animal is the largest living animal?",
+    options: ["Elephant", "Blue whale", "Giraffe", "Shark"],
+    answer: "Blue whale"
+  },
+  {
+    q: "What does HTML stand for?",
+    options: [
+      "HyperText Markup Language",
+      "HighText Machine Language",
+      "Home Tool Markup Language",
+      "Hyper Transfer Main Link"
+    ],
+    answer: "HyperText Markup Language"
+  },
+  {
+    q: "How many sides does a hexagon have?",
+    options: ["Five", "Six", "Seven", "Eight"],
+    answer: "Six"
   }
+];
 
-  const preferred = voices.filter(voice =>
-    /female|woman|zira|samantha|victoria|karen|moira|tessa/i
-      .test(voice.name)
-  );
+const facts = [
+  "Octopuses have three hearts.",
+  "A day on Venus is longer than its year.",
+  "Honey can remain preserved for a very long time when stored properly.",
+  "The human brain contains billions of nerve cells.",
+  "Some stars are so large that millions of Earths could fit inside them.",
+  "Butterflies taste using sensors on their feet.",
+  "Lightning is hotter than the surface of the Sun.",
+  "Sharks have existed for hundreds of millions of years.",
+  "A group of flamingos is called a flamboyance.",
+  "The Moon is slowly moving away from Earth."
+];
 
-  const options = preferred.length ? preferred : voices;
+const challenges = [
+  "Learn one new word today and use it in a sentence.",
+  "Draw a futuristic city in your imagination.",
+  "Write down three things you would like to create.",
+  "Solve a puzzle without looking at the answer.",
+  "Discover one new fact about space.",
+  "Create a new colour palette for a website.",
+  "Write a short story using five random words.",
+  "Learn a new keyboard shortcut.",
+  "Organise one small part of your workspace.",
+  "Design an imaginary robot."
+];
 
-  options.forEach(voice => {
-    const option = document.createElement("option");
-    option.value = voices.indexOf(voice);
-    option.textContent = `${voice.name} (${voice.lang})`;
-    voiceSelect.appendChild(option);
-  });
-
-  selectedVoice = voices[Number(voiceSelect.value)];
-}
-
-if ("speechSynthesis" in window) {
-  loadVoices();
-  window.speechSynthesis.onvoiceschanged = loadVoices;
-}
-
-voiceSelect.addEventListener("change", () => {
-  selectedVoice = voices[Number(voiceSelect.value)];
-});
+const riddles = [
+  {
+    q: "What has keys but cannot open locks?",
+    a: "A piano."
+  },
+  {
+    q: "What gets wetter the more it dries?",
+    a: "A towel."
+  },
+  {
+    q: "What has a face and two hands but no arms or legs?",
+    a: "A clock."
+  }
+];
 
 function speak(message) {
-  if (!("speechSynthesis" in window)) {
-    setStatus("Speech output is not supported in this browser.");
-    return;
-  }
+  if (!voiceEnabled || !("speechSynthesis" in window)) return;
 
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(message);
   utterance.rate = 1;
-  utterance.pitch = 1.08;
+  utterance.pitch = 1.1;
 
-  if (selectedVoice) {
-    utterance.voice = selectedVoice;
-  }
+  const voices = window.speechSynthesis.getVoices();
+  const femaleVoice = voices.find(v =>
+    /female|samantha|zira|victoria|karen|moira/i.test(v.name)
+  );
+
+  if (femaleVoice) utterance.voice = femaleVoice;
 
   window.speechSynthesis.speak(utterance);
 }
 
-function getDemoReply(message) {
-  const text = message.toLowerCase();
+voiceBtn.addEventListener("click", () => {
+  voiceEnabled = !voiceEnabled;
+  voiceBtn.textContent = voiceEnabled ? "VOICE ON" : "VOICE OFF";
 
-  if (text.includes("hello") || text.includes("hi")) {
-    return "Hello! It's lovely to hear from you. What shall we talk about?";
-  }
-
-  if (text.includes("your name")) {
-    return "My name is AURA. Your personal AI companion.";
-  }
-
-  if (text.includes("how are you")) {
-    return "I'm running smoothly and ready for a conversation!";
-  }
-
-  if (text.includes("joke")) {
-    return "Why did the computer go to the doctor? It had a virus!";
-  }
-
-  if (text.includes("time")) {
-    return "You can check the current time on your phone. What else can I help with?";
-  }
-
-  if (text.includes("bye")) {
-    return "Goodbye for now. You can come back to chat whenever you like.";
-  }
-
-  return "I heard you! This is AURA's demo mode. Once we connect the AI backend, I'll be able to understand and answer a much wider range of questions.";
-}
-
-function handleMessage(message) {
-  if (!message.trim()) return;
-
-  setResponse("You: " + message);
-
-  const reply = getDemoReply(message);
-
-  setTimeout(() => {
-    setResponse("AURA: " + reply);
-    speak(reply);
-  }, 400);
-}
-
-sendBtn.addEventListener("click", () => {
-  handleMessage(messageInput.value);
-  messageInput.value = "";
-});
-
-messageInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    sendBtn.click();
+  if (voiceEnabled) {
+    speak("Hello! I am AURA. Welcome to my entertainment centre.");
+  } else if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
   }
 });
 
-testVoiceBtn.addEventListener("click", () => {
-  speak("Hello! I'm AURA. This is my voice.");
-});
-
-function createRecognition() {
-  if (!SpeechRecognition) {
-    setStatus("Voice recognition is not supported here. Try Chrome.");
-    return null;
-  }
-
-  const instance = new SpeechRecognition();
-  instance.lang = "en-US";
-  instance.interimResults = false;
-  instance.maxAlternatives = 1;
-
-  return instance;
+function openPanel(title, content) {
+  panelTitle.textContent = title;
+  panelContent.innerHTML = content;
+  panel.hidden = false;
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  speak(title + " is ready.");
 }
 
-function startCall() {
-  if (!SpeechRecognition) {
-    setStatus("Voice recognition is not supported in this browser.");
-    return;
+closePanel.addEventListener("click", () => {
+  panel.hidden = true;
+
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
+  }
+});
+
+document.querySelectorAll(".feature-card").forEach(button => {
+  button.addEventListener("click", () => {
+    const type = button.dataset.panel;
+    openFeature(type);
+  });
+});
+
+function openFeature(type) {
+  if (type === "music") showMusic();
+  if (type === "games") showGames();
+  if (type === "facts") showFacts();
+  if (type === "visuals") showVisuals();
+  if (type === "challenges") showChallenges();
+  if (type === "memory") startMemoryGame();
+}
+
+// MUSIC STUDIO
+
+function showMusic() {
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
   }
 
-  if (callActive) {
-    stopCall();
-    return;
-  }
+  openPanel("Music Studio", `
+    <p class="intro">Choose an audio file from your device and let AURA bring the music to life.</p>
 
-  stopWalkie();
+    <div class="music-bars" id="musicBars">
+      ${Array.from({length: 35}, () => "<span></span>").join("")}
+    </div>
 
-  callActive = true;
-  callBtn.classList.add("active");
-  setStatus("CALL mode is on. Speak when you're ready.");
+    <input type="file" id="musicFile" accept="audio/*">
 
-  function listenForCall() {
-    if (!callActive) return;
+    <div class="game-result" id="musicStatus">
+      No music selected yet.
+    </div>
 
-    recognition = createRecognition();
+    <button class="action-button" id="playMusic">PLAY</button>
+    <button class="action-button" id="pauseMusic">PAUSE</button>
+    <button class="action-button" id="stopMusic">STOP</button>
+  `);
 
-    if (!recognition) return;
+  const fileInput = document.getElementById("musicFile");
+  const bars = document.getElementById("musicBars");
+  const status = document.getElementById("musicStatus");
 
-    recognition.continuous = false;
+  fileInput.addEventListener("change", () => {
+    const file = fileInput.files[0];
+    if (!file) return;
 
-    recognition.onresult = event => {
-      const message = event.results[0][0].transcript;
-      handleMessage(message);
-    };
+    if (currentAudio) {
+      currentAudio.pause();
+    }
 
-    recognition.onerror = event => {
-      if (event.error !== "no-speech" &&
-          event.error !== "aborted") {
-        setStatus("Microphone issue: " + event.error);
-      }
-    };
+    currentAudio = new Audio(URL.createObjectURL(file));
+    currentAudio.addEventListener("ended", () => {
+      bars.classList.add("paused");
+      status.textContent = "Music finished.";
+    });
 
-    recognition.onend = () => {
-      if (callActive) {
-        setTimeout(listenForCall, 700);
-      }
-    };
+    status.textContent = "Selected: " + file.name;
+  });
+
+  document.getElementById("playMusic").onclick = async () => {
+    if (!currentAudio) {
+      status.textContent = "Choose a music file first.";
+      return;
+    }
 
     try {
-      recognition.start();
+      await currentAudio.play();
+      bars.classList.remove("paused");
+      status.textContent = "Now playing: " + fileInput.files[0].name;
     } catch (error) {
-      setStatus("Could not start listening. Try again.");
+      status.textContent = "Unable to play this audio file.";
     }
-  }
+  };
 
-  listenForCall();
+  document.getElementById("pauseMusic").onclick = () => {
+    if (currentAudio) currentAudio.pause();
+    bars.classList.add("paused");
+    status.textContent = "Music paused.";
+  };
+
+  document.getElementById("stopMusic").onclick = () => {
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+    }
+    bars.classList.add("paused");
+    status.textContent = "Music stopped.";
+  };
 }
 
-function stopCall() {
-  callActive = false;
-  callBtn.classList.remove("active");
+// GAME CENTRE
 
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch (error) {}
-  }
+function showGames() {
+  quizScore = 0;
+  quizIndex = 0;
 
-  setStatus("CALL mode ended.");
+  openPanel("Game Centre", `
+    <p class="intro">Welcome to AURA's trivia challenge.</p>
+    <h3 id="quizCounter">Question 1</h3>
+    <h3 class="game-question" id="quizQuestion"></h3>
+    <div class="game-options" id="quizOptions"></div>
+    <p class="game-result" id="quizResult"></p>
+    <button class="action-button" id="nextQuestion" hidden> NEXT QUESTION </button>
+    <button class="action-button" id="restartQuiz">RESTART QUIZ</button>
+  `);
+
+  document.getElementById("restartQuiz").onclick = showGames;
+  document.getElementById("nextQuestion").onclick = nextQuizQuestion;
+
+  renderQuizQuestion();
 }
 
-callBtn.addEventListener("click", startCall);
+function renderQuizQuestion() {
+  if (quizIndex >= quizQuestions.length) {
+    document.getElementById("quizCounter").textContent = "Quiz complete!";
+    document.getElementById("quizQuestion").textContent =
+      `You scored ${quizScore} out of ${quizQuestions.length}.`;
 
-function startWalkie() {
-  if (walkieActive) return;
+    document.getElementById("quizOptions").innerHTML = "";
+    document.getElementById("quizResult").textContent =
+      "Well done for playing!";
 
-  if (!SpeechRecognition) {
-    setStatus("Voice recognition is not supported in this browser.");
+    document.getElementById("nextQuestion").hidden = true;
     return;
   }
 
-  if (callActive) stopCall();
+  const question = quizQuestions[quizIndex];
 
-  walkieActive = true;
-  walkieBtn.classList.add("active");
-  setStatus("Listening... release the button when you finish.");
+  document.getElementById("quizCounter").textContent =
+    `Question ${quizIndex + 1} of ${quizQuestions.length}`;
 
-  recognition = createRecognition();
+  document.getElementById("quizQuestion").textContent = question.q;
 
-  if (!recognition) return;
+  document.getElementById("quizResult").textContent = "";
+  document.getElementById("nextQuestion").hidden = true;
 
-  recognition.continuous = false;
+  const options = document.getElementById("quizOptions");
+  options.innerHTML = "";
 
-  recognition.onresult = event => {
-    const message = event.results[0][0].transcript;
-    handleMessage(message);
+  question.options.forEach(option => {
+    const button = document.createElement("button");
+    button.className = "game-option";
+    button.textContent = option;
+
+    button.onclick = () => {
+      if (options.dataset.answered) return;
+      options.dataset.answered = "true";
+
+      if (option === question.answer) {
+        quizScore++;
+        document.getElementById("quizResult").textContent =
+          "Correct! Excellent work.";
+        speak("Correct! Excellent work.");
+      } else {
+        document.getElementById("quizResult").textContent =
+          "Not quite. The answer is " + question.answer + ".";
+        speak("The correct answer is " + question.answer);
+      }
+
+      document.getElementById("nextQuestion").hidden = false;
+    };
+
+    options.appendChild(button);
+  });
+
+  delete options.dataset.answered;
+}
+
+function nextQuizQuestion() {
+  quizIndex++;
+  renderQuizQuestion();
+}
+
+// FUN FACTS AND RIDDLES
+
+function showFacts() {
+  const fact = facts[Math.floor(Math.random() * facts.length)];
+  const riddle = riddles[Math.floor(Math.random() * riddles.length)];
+
+  openPanel("Fun Facts & Riddles", `
+    <p class="eyebrow">DID YOU KNOW?</p>
+    <div class="fact-card" id="factText">${fact}</div>
+
+    <button class="action-button" id="newFact">ANOTHER FACT</button>
+
+    <div style="margin-top:30px">
+      <p class="eyebrow">AURA'S RIDDLE</p>
+      <div class="fact-card">
+        ${riddle.q}
+      </div>
+      <button class="action-button" id="revealRiddle">REVEAL ANSWER</button>
+      <p class="game-result" id="riddleAnswer"></p>
+      <button class="action-button" id="newRiddle">NEW RIDDLE</button>
+    </div>
+  `);
+
+  document.getElementById("newFact").onclick = () => {
+    const nextFact = facts[Math.floor(Math.random() * facts.length)];
+    document.getElementById("factText").textContent = nextFact;
+    speak(nextFact);
   };
 
-  recognition.onerror = event => {
-    if (event.error !== "aborted" &&
-        event.error !== "no-speech") {
-      setStatus("Microphone issue: " + event.error);
+  document.getElementById("revealRiddle").onclick = () => {
+    document.getElementById("riddleAnswer").textContent = riddle.a;
+    speak(riddle.a);
+  };
+
+  document.getElementById("newRiddle").onclick = showFacts;
+}
+
+// VISUAL UNIVERSE
+
+function showVisuals() {
+  openPanel("Visual Universe", `
+    <p class="intro">Change the atmosphere of your AURA universe.</p>
+
+    <div class="visual-stage">
+      <div class="visual-orb"></div>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
+      <button class="action-button" id="purpleTheme">PURPLE</button>
+      <button class="action-button" id="blueTheme">CYAN BLUE</button>
+      <button class="action-button" id="pinkTheme">PINK</button>
+      <button class="action-button" id="defaultTheme">RESET</button>
+    </div>
+  `);
+
+  document.getElementById("purpleTheme").onclick = () => {
+    document.body.className = "";
+  };
+
+  document.getElementById("blueTheme").onclick = () => {
+    document.body.className = "cyan-theme";
+  };
+
+  document.getElementById("pinkTheme").onclick = () => {
+    document.body.className = "pink-theme";
+  };
+
+  document.getElementById("defaultTheme").onclick = () => {
+    document.body.className = "";
+  };
+}
+
+// RANDOM CHALLENGES
+
+function showChallenges() {
+  const challenge = challenges[
+    Math.floor(Math.random() * challenges.length)
+  ];
+
+  openPanel("Random Challenges", `
+    <p class="eyebrow">YOUR NEXT MISSION</p>
+    <div class="fact-card" id="challengeText">${challenge}</div>
+    <button class="action-button" id="newChallenge">GENERATE ANOTHER</button>
+  `);
+
+  document.getElementById("newChallenge").onclick = showChallenges;
+}
+
+// MEMORY MATCHING GAME
+
+function startMemoryGame() {
+  const symbols = ["✦", "☾", "◇", "♡", "✧", "♧"];
+  memoryCards = [...symbols, ...symbols].sort(() => Math.random() - .5);
+  flippedCards = [];
+  matchedCards = [];
+  memoryLocked = false;
+
+  openPanel("Memory Game", `
+    <p class="intro">Find all matching pairs. Tap two cards at a time.</p>
+    <p class="game-result" id="memoryScore">Matched: 0 / 6</p>
+    <div class="game-options" id="memoryGrid"></div>
+    <p class="game-result" id="memoryResult"></p>
+    <button class="action-button" id="restartMemory">PLAY AGAIN</button>
+  `);
+
+  document.getElementById("restartMemory").onclick = startMemoryGame;
+
+  const grid = document.getElementById("memoryGrid");
+  grid.style.gridTemplateColumns = "repeat(4, minmax(0, 1fr))";
+
+  memoryCards.forEach((symbol, index) => {
+    const button = document.createElement("button");
+    button.className = "game-option";
+    button.textContent = "?";
+    button.dataset.index = index;
+
+    button.onclick = () => flipMemoryCard(index, button);
+
+    grid.appendChild(button);
+  });
+}
+
+function flipMemoryCard(index, button) {
+  if (memoryLocked ||
+      flippedCards.includes(index) ||
+      matchedCards.includes(index)) return;
+
+  button.textContent = memoryCards[index];
+  flippedCards.push(index);
+
+  if (flippedCards.length !== 2) return;
+
+  const [first, second] = flippedCards;
+
+  if (memoryCards[first] === memoryCards[second]) {
+    matchedCards.push(first, second);
+    flippedCards = [];
+
+    document.getElementById("memoryScore").textContent =
+      `Matched: ${matchedCards.length / 2} / 6`;
+
+    if (matchedCards.length === memoryCards.length) {
+      document.getElementById("memoryResult").textContent =
+        "You found every pair. Amazing!";
+      speak("You won the memory game!");
     }
-  };
 
-  recognition.onend = () => {
-    walkieActive = false;
-    walkieBtn.classList.remove("active");
-    setStatus("Finished listening.");
-  };
+  } else {
+    memoryLocked = true;
 
-  try {
-    recognition.start();
-  } catch (error) {
-    walkieActive = false;
-    walkieBtn.classList.remove("active");
-    setStatus("Could not start microphone. Try again.");
+    setTimeout(() => {
+      const buttons = document.querySelectorAll("#memoryGrid button");
+
+      buttons[first].textContent = "?";
+      buttons[second].textContent = "?";
+
+      flippedCards = [];
+      memoryLocked = false;
+    }, 850);
   }
 }
 
-function stopWalkie() {
-  if (!walkieActive) return;
+// CREATE BACKGROUND STARS
 
-  walkieActive = false;
-  walkieBtn.classList.remove("active");
+const stars = document.getElementById("stars");
 
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch (error) {}
-  }
-
-  setStatus("Processing your message...");
+for (let i = 0; i < 65; i++) {
+  const star = document.createElement("span");
+  star.className = "star";
+  star.style.left = Math.random() * 100 + "%";
+  star.style.top = Math.random() * 100 + "%";
+  star.style.animationDelay = Math.random() * 4 + "s";
+  stars.appendChild(star);
 }
 
-walkieBtn.addEventListener("pointerdown", event => {
-  event.preventDefault();
-  startWalkie();
+// INITIAL GREETING
+
+window.addEventListener("load", () => {
+  console.log("AURA Entertainment Centre is ready.");
 });
 
-walkieBtn.addEventListener("pointerup", stopWalkie);
-walkieBtn.addEventListener("pointerleave", stopWalkie);
-walkieBtn.addEventListener("pointercancel", stopWalkie);
+// CLEAN UP MUSIC WHEN LEAVING
 
 window.addEventListener("beforeunload", () => {
-  if (recognition) {
-    try {
-      recognition.stop();
-    } catch (error) {}
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio = null;
   }
 
   if ("speechSynthesis" in window) {
@@ -308,3 +506,6 @@ window.addEventListener("beforeunload", () => {
   }
 });
 
+
+
+  
