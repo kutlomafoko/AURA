@@ -87,25 +87,33 @@ const riddles = [
     a: "A clock."
   }
 ];
-
 function speak(message) {
   if (!voiceEnabled || !("speechSynthesis" in window)) return;
 
   window.speechSynthesis.cancel();
 
   const utterance = new SpeechSynthesisUtterance(message);
-  utterance.rate = 1;
-  utterance.pitch = 1.1;
+  utterance.rate = 0.95;
+  utterance.pitch = 1.15;
+  utterance.volume = 1;
 
   const voices = window.speechSynthesis.getVoices();
+
   const femaleVoice = voices.find(v =>
     /female|samantha|zira|victoria|karen|moira/i.test(v.name)
   );
 
   if (femaleVoice) utterance.voice = femaleVoice;
 
+  const character = document.getElementById("auraCharacter");
+
+  utterance.onstart = () => character?.classList.add("talking");
+  utterance.onend = () => character?.classList.remove("talking");
+  utterance.onerror = () => character?.classList.remove("talking");
+
   window.speechSynthesis.speak(utterance);
 }
+
 
 voiceBtn.addEventListener("click", () => {
   voiceEnabled = !voiceEnabled;
