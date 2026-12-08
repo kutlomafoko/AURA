@@ -495,11 +495,30 @@ for (let i = 0; i < 65; i++) {
   stars.appendChild(star);
 }
 
-// INITIAL GREETING
+// AURA NOVA WELCOME SYSTEM
+
+const auraGreetings = [
+  "Heyyy! I'm Aura Nova. Ready for some fun? What shall we play today?",
+  "Hello there! AURA is online. Let's explore something exciting!",
+  "Welcome back! I've got music, games and surprises waiting for you!",
+  "Hey you! Your entertainment universe is ready. Shall we begin?",
+  "AURA NOVA activated! Come on, let's have some fun!"
+];
 
 window.addEventListener("load", () => {
+
   console.log("AURA Entertainment Centre is ready.");
+
+  const greetingText = document.getElementById("greetingText");
+
+  const randomGreeting =
+    auraGreetings[Math.floor(Math.random() * auraGreetings.length)];
+
+  greetingText.textContent = randomGreeting;
+
+  // Wait for the visitor to enable voice.
 });
+
 
 // CLEAN UP MUSIC WHEN LEAVING
 
